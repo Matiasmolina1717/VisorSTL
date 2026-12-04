@@ -18,7 +18,25 @@ jobs:
           unzip -o VisorSTL_Nativo.zip -d .
           test -f VisorSTL_Nativo_v2/app/build.gradle
 
-      - uses: actions/setup-java@v4
+      - name: Fix Java and Kotlin versions
+        run: |
+          cat >> VisorSTL_Nativo_v2/app/build.gradle <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
